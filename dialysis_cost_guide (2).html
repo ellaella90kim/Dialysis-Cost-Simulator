@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialysis cost guide</title>
+<meta name="description" content="A plain-language cost guide and interactive insurance simulator for people choosing between in-center hemodialysis, home hemodialysis, and peritoneal dialysis. Includes guided questions, a detailed calculator with charts, ESRD Medicare timeline, and coverage education.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:wght@600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --ink:#1c2b33;--mut:#4c5f68;--bg:#f4f8f7;--sf:#fff;--sf2:#eef4f3;--ln:#c9d8d6;
+  --tl:#0e6670;--tlt:#dcedee;--am:#8a4b00;--amt:#fbf0dc;
+  --ok:#166534;--okt:#e7f6ec;--bad:#991b1b;--badt:#fdecec;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --ink:#e6efee;--mut:#a9bcc0;--bg:#10191c;--sf:#172327;--sf2:#1d2c31;--ln:#2d4247;
+    --tl:#5fc3cc;--tlt:#17373b;--am:#f0b35a;--amt:#33260f;
+    --ok:#6ee7b7;--okt:#113226;--bad:#fca5a5;--badt:#3a1919;
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --ink:#e6efee;--mut:#a9bcc0;--bg:#10191c;--sf:#172327;--sf2:#1d2c31;--ln:#2d4247;
+  --tl:#5fc3cc;--tlt:#17373b;--am:#f0b35a;--amt:#33260f;
+  --ok:#6ee7b7;--okt:#113226;--bad:#fca5a5;--badt:#3a1919;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:1.5rem;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,h4{font-family:"Source Serif 4",Georgia,serif;line-height:1.25;margin:1.3em 0 .45em}
+h1{font-size:2rem;margin-top:.3em}
+h2{font-size:1.5rem}
+h3{font-size:1.2rem}
+h4{font-size:1.05rem;margin:.8em 0 .3em}
+
+header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--ln);background:var(--sf)}
+header b{font:600 1.2rem "Source Serif 4",Georgia,serif}
+.hdr-right{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
+nav.nav-tabs{display:flex;flex-wrap:wrap;gap:.35rem}
+.nav-tab{background:transparent;border:2px solid transparent;border-radius:8px;color:var(--tl);padding:.4rem .85rem;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.nav-tab:hover{background:var(--sf2)}
+.nav-tab[aria-current="page"]{background:var(--tlt);border-color:var(--tl);text-decoration:underline;text-underline-offset:3px}
+.theme-btn{background:var(--sf2);border:1px solid var(--ln);border-radius:999px;padding:.25rem .7rem;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.theme-btn:hover{background:var(--tlt);border-color:var(--tl)}
+.badge{display:inline-block;font-size:.82rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;background:var(--tlt);color:var(--tl);border:1px solid var(--ln)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+main{max-width:780px;margin:0 auto;padding:1rem 1.5rem 3rem}
+main.wide{max-width:1120px}
+a{color:var(--tl)}
+button,select,input{font:inherit;color:inherit}
+
+.btn,.opt{display:block;width:100%;text-align:left;margin:.6rem 0;padding:.85rem 1.1rem;border:2px solid var(--tl);background:var(--sf);border-radius:8px;cursor:pointer;transition:background .15s}
+.btn:hover,.opt:hover{background:var(--tlt)}
+.btn.main{background:var(--tl);color:var(--sf);font-weight:700}
+.btn.main:hover{filter:brightness(1.06);background:var(--tl)}
+.btn.small{display:inline-block;width:auto;padding:.5rem .9rem;margin:.25rem .4rem .25rem 0;font-size:.95rem}
+.btn.ghost{border-color:var(--ln);color:var(--ink)}
+.btn.ghost:hover{background:var(--sf2)}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+
+progress{width:100%;height:.5rem;accent-color:var(--tl)}
+.note{border-left:4px solid var(--am);background:var(--amt);padding:.7rem 1rem;margin:1rem 0;font-size:.95rem;border-radius:0 6px 6px 0}
+.note.ok{border-left-color:var(--ok);background:var(--okt)}
+.note.bad{border-left-color:var(--bad);background:var(--badt)}
+.note.info{border-left-color:var(--tl);background:var(--tlt)}
+.mut{color:var(--mut);font-size:.95rem}
+.tiny{color:var(--mut);font-size:.85rem;margin:.2rem 0 0}
+.tiny-sub{display:block;color:var(--am);margin-top:.15rem}
+.not-inc{display:block;font-size:.78rem;font-weight:400;color:var(--am);white-space:normal}
+.reset-msg{display:inline-block;font-size:.88rem;font-weight:700;color:var(--ok);margin-left:.35rem}
+
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:1.25rem 1.4rem;margin:1.2rem 0}
+.card-head{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+.card-head h2,.card-head h3{margin:0}
+
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.96rem}
+th,td{border-bottom:1px solid var(--ln);padding:.55rem .65rem;text-align:left;vertical-align:top}
+th{background:var(--sf2);font-weight:700}
+.num{text-align:right;white-space:nowrap}
+.hl-row{background:var(--tlt)}
+.scroll{overflow-x:auto}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem 1.5rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem}
+.row-inline{display:flex;gap:.5rem;align-items:center}
+.row-inline>*{flex:1}
+.row-inline .narrow{flex:0 0 110px}
+
+label{display:block;margin:.65rem 0 .2rem;font-weight:700;font-size:.95rem}
+label.chk{display:flex;align-items:flex-start;gap:.55rem;font-weight:400;margin:.55rem 0;cursor:pointer}
+label.chk input{width:auto;margin-top:.3rem;accent-color:var(--tl)}
+input,select{width:100%;padding:.52rem .6rem;border:1px solid var(--ln);border-radius:6px;background:var(--sf)}
+select{padding-right:1.85rem;text-overflow:ellipsis}
+input:disabled,select:disabled{opacity:.55;cursor:not-allowed;background:var(--sf2)}
+input[type="number"]{font-variant-numeric:tabular-nums}
+
+details{border-bottom:1px solid var(--ln);padding:.55rem 0}
+details.box{border:1px solid var(--ln);border-radius:8px;padding:.7rem 1rem;background:var(--sf2);margin-top:1rem}
+summary{cursor:pointer;font-weight:700}
+details.box summary{padding:.15rem 0;border-radius:4px;transition:color .15s}
+details.box summary:hover{color:var(--tl)}
+
+.chart-box{position:relative;height:300px;margin:1.2rem 0 .5rem}
+.chart-box.tall{height:330px}
+
+.phase-card{background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:1rem}
+.phase-card.p2{border-left:4px solid var(--tl);background:var(--tlt)}
+.phase-card.p3{border-left:4px solid var(--ok);background:var(--okt)}
+.phase-tag{display:inline-block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.15rem .5rem;border-radius:999px;background:var(--sf);border:1px solid var(--ln)}
+.phase-dates{font-size:.9rem;font-weight:700;color:var(--tl);margin:.45rem 0 .2rem}
+
+.diff-pos{color:var(--bad);font-weight:700}
+.diff-neg{color:var(--ok);font-weight:700}
+
+.about-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2rem;align-items:start}
+.side-nav{position:sticky;top:1.25rem;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:1rem}
+.side-nav h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 .6rem;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.side-nav ul{list-style:none;padding:0;margin:0}
+.side-nav li{margin:.2rem 0}
+.side-nav a{display:block;padding:.4rem .65rem;border-radius:6px;border-left:3px solid transparent;text-decoration:none;color:var(--ink);font-size:.92rem}
+.side-nav a:hover{background:var(--sf2);border-left-color:var(--tl)}
+.side-nav a.active{background:var(--tlt);border-left-color:var(--tl);color:var(--tl);font-weight:700}
+@media(max-width:860px){
+  .about-layout{grid-template-columns:1fr}
+  .side-nav{position:static}
+}
+
+footer{font-size:.9rem;color:var(--mut);border-top:1px solid var(--ln);padding:1rem 1.5rem;max-width:1120px;margin:0 auto}
+[hidden]{display:none!important}
+.print-only{display:none}
+@media print{
+  header,.btn,nav,.no-print,.side-nav{display:none!important}
+  .print-only{display:block!important}
+  body{background:#fff;color:#000;font-size:13px}
+  main,main.wide{max-width:none;padding:0}
+  .card,.phase-card,.note{background:#fff!important;border-color:#bbb!important;break-inside:avoid}
+  .about-layout{display:block}
+}
+</style>
+</head>
+<body>
+
+<header class="no-print">
+  <b>Dialysis cost guide</b>
+  <div class="hdr-right">
+    <nav aria-label="Primary" class="nav-tabs">
+      <button type="button" class="nav-tab" id="nav-start" data-go="start" aria-current="page">Start</button>
+      <button type="button" class="nav-tab" id="nav-calc" data-go="calc">Calculator</button>
+      <button type="button" class="nav-tab" id="nav-about" data-go="about">About &amp; learn</button>
+    </nav>
+    <span class="badge" id="rate-badge">CMS CY 2027 rates</span>
+    <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">Theme: Auto</button>
+  </div>
+</header>
+
+<div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<main id="m">
+
+<section id="v-start" hidden>
+  <h1 tabindex="-1">What might dialysis cost you?</h1>
+  <p>Dialysis can be done at a clinic, or at home in two ways. This guide helps you think through the money side of each—pick the simple step-by-step questions, or jump straight into the full calculator with your own numbers. It never tells you which to choose. That decision is yours and your care team’s.</p>
+  <button type="button" class="btn main" data-go="guided">Guide me, one question at a time</button>
+  <button type="button" class="btn" data-go="calc">I’ll use the calculator with my own numbers</button>
+  <button type="button" class="btn ghost" data-go="about">Read the Medicare &amp; ESRD guide</button>
+  <p class="mut">Nothing you enter is saved or sent anywhere.</p>
+</section>
+
+<section id="v-guided" hidden>
+  <p id="gp" class="mut"></p>
+  <progress id="gb" value="1" max="6" aria-labelledby="gp"></progress>
+  <h2 id="gq" tabindex="-1"></h2>
+  <div id="go"></div>
+  <button type="button" class="btn small ghost" id="gback">Back</button>
+</section>
+
+<section id="v-results" hidden>
+  <h1 tabindex="-1">Quick example based on standard assumptions</h1>
+  <div id="rs"></div>
+  <button type="button" class="btn main" data-go="calc">Enter your own plan numbers in the full calculator</button>
+  <button type="button" class="btn ghost" data-go="next">More options</button>
+</section>
+
+<section id="v-next" hidden>
+  <h1 tabindex="-1">What would you like to do next?</h1>
+  <button type="button" class="btn main" data-go="calc">Try the full calculator with charts &amp; timeline</button>
+  <button type="button" class="btn" data-go="about">Learn more about how coverage works</button>
+  <button type="button" class="btn ghost" id="restart">Start over</button>
+</section>
+
+<section id="v-calc" hidden>
+  <div class="print-only">
+    <h1>Illustrative Dialysis Cost Estimate</h1>
+    <p>Generated on <span id="print-date"></span>. Estimates only — verify with your dialysis social worker or SHIP counselor.</p>
+  </div>
+
+  <div class="card-head">
+    <div>
+      <h1 tabindex="-1" style="margin-bottom:.2rem">Calculator &amp; insurance simulator</h1>
+      <p class="mut" style="margin:0">Fill in what you know. CMS rates switch automatically for 2026 vs. 2027+. Nothing you enter is saved or sent anywhere.</p>
+    </div>
+    <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem">
+      <button class="btn small ghost" id="c-reset" type="button">Reset defaults</button>
+      <button class="btn small" id="c-print" type="button">Print estimate</button>
+      <span id="c-reset-msg" class="reset-msg" aria-live="polite" hidden>Defaults restored</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>1. Your core situation</h2>
+      <span class="badge" id="c-rate-tag">Using CY 2027 CMS rates</span>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="c-age">Your age</label>
+        <select id="c-age">
+          <option value="u65">Under 65</option>
+          <option value="o65">65 or older</option>
+        </select>
+
+        <label for="c-st">State</label>
+        <select id="c-st"></select>
+        <div id="c-note" class="note" hidden></div>
+      </div>
+
+      <div>
+        <label for="c-cov">Current coverage</label>
+        <select id="c-cov">
+          <option value="employer">Job / Employer group plan</option>
+          <option value="marketplace">ACA Marketplace / Individual plan</option>
+          <option value="medicare">Medicare</option>
+          <option value="medicaid">Medicaid</option>
+          <option value="none">No insurance / Self-pay</option>
+        </select>
+
+        <label for="c-mod">Primary dialysis type to model</label>
+        <select id="c-mod">
+          <option value="in_center">At a clinic (In-center HD)</option>
+          <option value="home_hd">Home hemodialysis</option>
+          <option value="pd">Peritoneal dialysis (PD)</option>
+        </select>
+        <p class="tiny" id="c-mod-note">Usually 3x/wk. Standard 3-month Medicare waiting period applies.</p>
+      </div>
+
+      <div>
+        <label for="c-sm">Dialysis start month &amp; year</label>
+        <div class="row-inline">
+          <select id="c-sm" aria-label="Dialysis start month">
+            <option value="1">January</option><option value="2">February</option><option value="3" selected>March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+          <input id="c-yr" class="narrow" type="number" value="2027" min="2024" max="2035" aria-label="Dialysis start year">
+        </div>
+        <p class="tiny">Uses CY 2026 CMS rates for 2026 or earlier, and CY 2027 finalized rates for 2027+.</p>
+
+        <h3 style="margin-top:1rem">Possible financial help</h3>
+        <label class="chk"><input type="checkbox" id="c-qmb"> <span>Medicaid / QMB (pays Medicare Part B premiums, deductibles &amp; 20% coinsurance)</span></label>
+        <label class="chk"><input type="checkbox" id="c-hipp"> <span>Possible AKF HIPP grant (may cover employer, Marketplace, or Medigap premium)</span></label>
+        <label class="chk"><input type="checkbox" id="c-saf"> <span>Possible AKF Safety Net grant (one annual benefit, up to $300/yr toward eligible clinic travel or medical copays — confirm eligibility)</span></label>
+      </div>
+    </div>
+
+    <details class="box" id="c-plan-details">
+      <summary>Plan numbers, Medicare details &amp; prescriptions (click to edit with your real numbers)</summary>
+      <div class="grid" style="margin-top:.75rem">
+        <div id="c-priv">
+          <h4 id="c-priv-title">Employer / Marketplace plan details</h4>
+          <label for="c-pr">Monthly premium you pay ($)</label>
+          <input id="c-pr" type="number" min="0" value="350">
+          <label for="c-ded">Yearly deductible ($)</label>
+          <input id="c-ded" type="number" min="0" value="1500">
+          <label for="c-oop">Yearly out-of-pocket maximum ($)</label>
+          <input id="c-oop" type="number" min="0" value="4500">
+          <div id="c-delay-wrap">
+            <label class="chk"><input type="checkbox" id="c-delay"> <span>Delay Medicare Part B during the 30-month employer coordination period</span></label>
+            <label for="c-post-cov">Expected coverage after 30-month coordination</label>
+            <select id="c-post-cov">
+              <option value="medigap">Medicare + Medigap</option>
+              <option value="ma">Medicare Advantage</option>
+              <option value="orig_medicare">Original Medicare only</option>
+              <option value="employer_sec">Medicare primary + keep employer plan secondary</option>
+            </select>
+            <p class="tiny">Used for the illustrative 36-month estimate after coordination ends.</p>
+          </div>
+        </div>
+
+        <div id="c-mcd" hidden>
+          <h4>Medicaid details</h4>
+          <label for="c-mc">Yearly copays or premiums you pay under Medicaid ($)</label>
+          <input id="c-mc" type="number" min="0" placeholder="Ask your state Medicaid office">
+          <p class="tiny">Leave blank if unsure — Medicaid rules and copays vary by state.</p>
+        </div>
+
+        <div id="c-med-box">
+          <h4>Medicare &amp; income (IRMAA)</h4>
+          <label for="c-inc">Household income (Part B IRMAA)</label>
+          <select id="c-inc">
+            <option value="standard">Standard income</option>
+            <option value="higher">Higher income (IRMAA)</option>
+          </select>
+          <div class="tiny" id="c-inc-note">
+            <span>Standard: up to $112k single / $224k joint.</span>
+            <span class="tiny-sub">Tier 1 IRMAA adds +$83.70/mo in 2027.</span>
+          </div>
+          <label for="c-mg">Medigap monthly premium ($, example)</label>
+          <input id="c-mg" type="number" min="0" value="320">
+          <label for="c-ma-pr">Medicare Advantage monthly plan premium ($)</label>
+          <input id="c-ma-pr" type="number" min="0" placeholder="Leave blank if unknown">
+          <p class="tiny">Enter 0 for a $0-premium plan, or leave blank to flag as “not included.”</p>
+          <label for="c-ma">Medicare Advantage yearly cap / MOOP ($)</label>
+          <input id="c-ma" type="number" min="0" value="5811">
+          <p class="tiny" id="c-ma-note">Defaults to KFF 2027 average ($5,811). Federal ceiling: $9,850.</p>
+        </div>
+
+        <div>
+          <h4>Treatments &amp; Part D prescriptions</h4>
+          <label for="c-tx">Treatments per year</label>
+          <input id="c-tx" type="number" min="50" max="260" value="156">
+          <p class="tiny">Standard Medicare ESRD assumption: 3x/wk HD-equivalent (156/yr).</p>
+          <label class="chk"><input type="checkbox" id="c-pd-on"> <span>Include Part D (non-dialysis prescriptions)</span></label>
+          <label for="c-pd-pr">Part D monthly plan premium ($)</label>
+          <input id="c-pd-pr" type="number" min="0" placeholder="Leave blank if unknown" disabled>
+          <p class="tiny">Separate from drug copays. Leave blank to flag as “not included.”</p>
+          <label for="c-pd-cost">Estimated Part D drug OOP cost ($/month)</label>
+          <input id="c-pd-cost" type="number" min="0" value="45" disabled>
+          <p class="tiny" id="c-pd-cap-note">Part D annual out-of-pocket cap: $2,400 in 2027 ($2,100 in 2026).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="box">
+      <summary>Daily-life costs &amp; lost income by dialysis type ($, your monthly estimates)</summary>
+      <p class="tiny" style="margin-top:.5rem">Adjust these monthly estimates for each dialysis type. They feed directly into the pathway comparison, charts, and 3-way daily-life table below.</p>
+      <div id="c-in" class="grid-3" style="margin-top:.5rem"></div>
+    </details>
+  </div>
+
+  <div class="card" id="c-pathways-card">
+    <div class="card-head">
+      <div>
+        <h2>2. Insurance pathway comparison</h2>
+        <p class="tiny" id="c-path-sub">Shows Year 1 breakdown and an illustrative 36-month estimate. Annual deductibles and out-of-pocket limits operate on plan years and are approximated proportionally across phases.</p>
+      </div>
+      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+        <label class="chk" style="margin:0;background:var(--sf2);padding:.4rem .75rem;border-radius:8px;border:1px solid var(--ln)">
+          <input type="checkbox" id="c-cmp-on" style="margin-top:.2rem">
+          <span><b>Side-by-side modality compare</b></span>
+        </label>
+        <select id="c-cmp-mod" aria-label="Second dialysis type to compare" style="width:auto;padding:.4rem .6rem;font-size:.9rem" hidden>
+          <option value="">Select dialysis type to compare…</option>
+          <option value="home_hd">vs. Home hemodialysis</option>
+          <option value="pd">vs. Peritoneal dialysis</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="c-path-out" class="scroll"></div>
+
+    <div id="c-chart-wrap" class="no-print">
+      <div class="chart-box">
+        <canvas id="costChart" aria-label="Stacked bar chart showing Year 1 cost breakdown by pathway"></canvas>
+      </div>
+      <p class="tiny" id="c-chart-note" hidden></p>
+    </div>
+
+    <div id="c-cmp-section" hidden style="border-top:1px solid var(--ln);margin-top:1.4rem;padding-top:1.2rem">
+      <h3 id="c-cmp-title" style="margin-top:0">Side-by-side modality comparison</h3>
+      <p class="tiny" style="margin-bottom:1rem">Compares your selected pathway under two dialysis types using your daily-life estimates.</p>
+      <div class="grid-2">
+        <div class="chart-box tall no-print">
+          <canvas id="comparisonChart" aria-label="Grouped bar chart comparing two dialysis modalities"></canvas>
+        </div>
+        <div style="background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:1rem">
+          <h4 style="margin-top:0">Cost breakdown difference</h4>
+          <div id="c-cmp-table" class="scroll"></div>
+          <div style="border-top:1px solid var(--ln);margin-top:.75rem;padding-top:.75rem">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem">
+              <b>Year 1 difference:</b>
+              <span id="c-diff-y1" style="font-size:1.15rem"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline">
+              <b>Illustrative 36-mo difference:</b>
+              <span id="c-diff-36" style="font-size:1.15rem"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="c-daily-card">
+    <div class="card-head">
+      <div>
+        <h2>3. All three dialysis types side by side</h2>
+        <p class="tiny">Compares clinic, home hemodialysis, and peritoneal dialysis using one selected insurance pathway so you can see how daily-life costs and lost income differ.</p>
+      </div>
+      <div class="no-print" id="c-plan-wrap" style="min-width:240px">
+        <label for="c-plan" style="margin-top:0;font-size:.85rem">Insurance pathway used below</label>
+        <select id="c-plan"></select>
+      </div>
+    </div>
+    <div id="c-out" class="scroll"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">4. Your personal ESRD timeline &amp; action dates</h2>
+    <p class="tiny" style="margin-bottom:1rem">Calculated from your dialysis start month &amp; year and chosen dialysis type.</p>
+    <div id="c-timeline" class="grid-3"></div>
+    <div class="note" style="margin-top:1.1rem">
+      <b>“Do this by…” action checklist</b>
+      <ul style="margin:.45rem 0 0;padding-left:1.25rem">
+        <li><b>Month 1–2:</b> Apply for Medicare (if not already enrolled) and ask a social worker about AKF HIPP or Safety Net grants.</li>
+        <li><b>Month 3:</b> If choosing Home HD or Peritoneal Dialysis, make sure certified training is documented to waive the 3-month Medicare waiting period.</li>
+        <li><b>Month 28–30:</b> If on an employer plan, review staying on it vs. moving to Medicare Primary + Medigap or Medicare Advantage before coordination flips.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-about" hidden>
+  <h1 tabindex="-1">About and learn</h1>
+  <div class="about-layout">
+    <aside class="side-nav no-print" aria-label="Sections on this page">
+      <h2>Jump to section</h2>
+      <ul>
+        <li><a href="#ab-purpose" data-sec="ab-purpose">About this guide</a></li>
+        <li><a href="#ab-esrd" data-sec="ab-esrd">ESRD fundamentals</a></li>
+        <li><a href="#ab-modalities" data-sec="ab-modalities">Dialysis types</a></li>
+        <li><a href="#ab-coverage" data-sec="ab-coverage">Medicare &amp; coverage rules</a></li>
+        <li><a href="#ab-transplant" data-sec="ab-transplant">Post-dialysis &amp; transplant</a></li>
+        <li><a href="#ab-policy" data-sec="ab-policy">History &amp; policy context</a></li>
+        <li><a href="#ab-questions" data-sec="ab-questions">Questions for your care team</a></li>
+        <li><a href="#ab-glossary" data-sec="ab-glossary">Plain-language terms</a></li>
+        <li><a href="#ab-rates" data-sec="ab-rates">Methodology &amp; CMS rates</a></li>
+        <li><a href="#ab-sources" data-sec="ab-sources">Sources &amp; free counseling</a></li>
+      </ul>
+    </aside>
+
+    <div class="about-body">
+      <div id="ab-purpose">
+        <h2 style="margin-top:0">Why I built this</h2>
+        <p>I made this for a public health class. Choosing a type of dialysis is a medical decision, but money shapes it too, and cost information is hard to find in plain language.</p>
+        <h3>Who it’s for</h3>
+        <p>People who have kidney failure or may soon need dialysis, and the people who help them. It is not for anyone looking for a medical recommendation, and it can’t replace a social worker.</p>
+        <h3>How to use it</h3>
+        <p>Use the guided path for a quick overview. Use the calculator if you want to enter your own plan details, compare pathways visually, and map out your Medicare timeline.</p>
+        <h3>What this doesn’t do</h3>
+        <p>It doesn’t recommend a type of dialysis or give medical, legal, or insurance advice. It is in English only for now. Costs vary by plan, county, clinic, and person, so every number is an estimate.</p>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-esrd">
+        <h2>ESRD fundamentals</h2>
+        <p>End-stage renal disease (ESRD)—also called kidney failure—is the most advanced stage of chronic kidney disease, when the kidneys can no longer filter waste and excess fluid well enough to meet the body’s needs. People with ESRD need regular dialysis or a kidney transplant to survive.</p>
+        <p>Unlike standard Medicare, people with ESRD can qualify for Medicare at any age if they (or a spouse or parent) have enough work credits under Social Security, the Railroad Retirement Board, or government employment.</p>
+        <h3>Possible complications of ESRD</h3>
+        <p>Because kidney failure affects nearly every system in the body, consistent medical and prescription coverage matters:</p>
+        <ul>
+          <li><b>Fluid retention:</b> Swelling in the legs or ankles, rising blood pressure, or fluid in the lungs.</li>
+          <li><b>High blood potassium (hyperkalemia):</b> Can develop suddenly and dangerously affect the heart.</li>
+          <li><b>Heart and blood vessel disease:</b> Hard-to-control high blood pressure and inflammation around the heart.</li>
+          <li><b>Acid buildup and bone weakness:</b> Retained acids can weaken bones and raise fracture risk.</li>
+          <li><b>Anemia:</b> Too few healthy red blood cells to carry oxygen, causing fatigue.</li>
+        </ul>
+        <p class="mut"><a href="https://www.mayoclinic.org/diseases-conditions/end-stage-renal-disease/symptoms-causes/syc-20354532" target="_blank" rel="noopener noreferrer">Mayo Clinic: End-stage kidney disease</a></p>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-modalities">
+        <h2>The three types of dialysis</h2>
+        <div class="grid-3">
+          <div class="card" style="margin:0">
+            <h3 style="margin-top:0">At a clinic (In-center HD)</h3>
+            <ul>
+              <li><b>How it works:</b> Clinic nurses connect a blood access to a machine that filters blood outside the body.</li>
+              <li><b>Schedule:</b> Usually 3 days a week, 3 to 4 hours per session.</li>
+              <li><b>Cost &amp; rules impact:</b> Standard 3-month Medicare waiting period applies (starts Month 4). Factor in clinic travel costs.</li>
+            </ul>
+          </div>
+          <div class="card" style="margin:0">
+            <h3 style="margin-top:0">Home hemodialysis</h3>
+            <ul>
+              <li><b>How it works:</b> Same blood-filtering method using a smaller home machine and vascular access.</li>
+              <li><b>Schedule:</b> Flexible (conventional, short daily, or overnight). Requires about 3–8 weeks of training.</li>
+              <li><b>Cost &amp; rules impact:</b> Can waive the 3-month wait with certified training (starts Month 1). Higher home water and electricity use.</li>
+            </ul>
+          </div>
+          <div class="card" style="margin:0">
+            <h3 style="margin-top:0">Peritoneal dialysis (PD)</h3>
+            <ul>
+              <li><b>How it works:</b> Uses the lining of your belly and a soft catheter to filter waste inside your body.</li>
+              <li><b>Schedule:</b> Daily, by hand or overnight with a cycler. Usually 1–2 weeks of training.</li>
+              <li><b>Cost &amp; rules impact:</b> Can waive the 3-month wait (starts Month 1). Modest electricity use and supply storage space needed.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-coverage">
+        <h2>Medicare &amp; coverage rules</h2>
+        <ul>
+          <li><b>Part A (Hospital):</b> Covers inpatient hospital stays (such as vascular access complications or transplant surgery), skilled nursing care, and hospice.</li>
+          <li><b>Part B (Dialysis bundle):</b> Covers outpatient in-center and home dialysis, equipment, supplies, labs, and bundled renal drugs—including ESAs, IV iron, calcimimetics, and oral-only ESRD drugs such as phosphate binders (folded into the bundle starting in 2025). Medicare pays 80% after the yearly deductible.</li>
+          <li><b>Part D (Non-dialysis prescriptions):</b> Covers self-administered outpatient drugs outside the dialysis bundle (like blood pressure or diabetes medicine). Subject to the annual Part D out-of-pocket cap ($2,100 in 2026; $2,400 in 2027).</li>
+        </ul>
+        <details>
+          <summary>Can I get help paying?</summary>
+          <p>Medicaid or a Medicare Savings Program such as QMB may cover Medicare premiums, deductibles, and coinsurance. The American Kidney Fund runs premium (HIPP) and Safety Net grants, and free State Health Insurance Assistance Program (SHIP) counselors can review your options.</p>
+        </details>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-transplant">
+        <h2>Post-dialysis &amp; transplant coverage</h2>
+        <p>If you qualify for Medicare only because of ESRD (and not because of age 65+ or disability), coverage is not automatically permanent if your kidneys recover or you get a transplant:</p>
+        <ul>
+          <li><b>Stopping dialysis:</b> Coverage ends 12 months after the month you stop dialysis treatments.</li>
+          <li><b>Kidney transplant:</b> Coverage ends 36 months after the month you receive a kidney transplant.</li>
+          <li><b>Automatic resumption:</b> Coverage resumes automatically if you restart dialysis or get another transplant within those 12-month or 36-month periods.</li>
+        </ul>
+        <div class="note info">
+          <b>Immunosuppressive Drug Benefit (after 36 months):</b> If your full Medicare ends 36 months after a kidney transplant and you do not have other coverage for anti-rejection drugs, you can enroll in Medicare’s standalone Immunosuppressive Drug benefit. In CY 2027, the standard premium is <b>$125.70/month</b> plus the <b>$292</b> Part B deductible and <b>20% coinsurance</b>. It covers immunosuppressive drugs only.
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-policy">
+        <h2>How dialysis coverage came to be</h2>
+        <p>Congress extended Medicare to people with kidney failure in 1972, at any age. If you have a job-based group plan when dialysis starts, that plan pays first for about 30 months after Medicare eligibility begins, and then Medicare pays first. Medicare usually pays 80% of covered costs, and you or a supplement plan pay the rest.</p>
+        <p class="mut">Further listening: <a href="https://freakonomics.com/podcast/is-dialysis-a-test-case-of-medicare-for-all-ep-457/" target="_blank" rel="noopener noreferrer">Freakonomics Radio, “Is Dialysis a Test Case of Medicare for All?” (2021)</a>. It is a 2021 podcast, so check current policy details.</p>
+        <h3>Policy context: different views</h3>
+        <p>Economists in that episode argue that how Medicare and private insurers pay dialysis clinics shapes what clinics do. Industry leaders respond that their care has improved outcomes and that charitable premium help serves patients. The episode also describes a lawsuit over one charity’s funding, which the charity disputes and the Justice Department declined to join. This guide takes no side. If you rely on any assistance program, ask your social worker how it works.</p>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-questions">
+        <h2>Questions to ask your care team</h2>
+        <ul>
+          <li>Which types of dialysis can I do, and which fit my health?</li>
+          <li>What training and home changes would home dialysis need, and who pays?</li>
+          <li>What will my plan cost, and what happens when Medicare becomes my main coverage?</li>
+          <li>What help is available for premiums, travel, and supplies?</li>
+          <li>Can a social worker go over my costs with me?</li>
+        </ul>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-glossary">
+        <h2>Plain-language terms</h2>
+        <details><summary>Deductible</summary><p>What you pay first each year before insurance starts paying.</p></details>
+        <details><summary>Coinsurance</summary><p>Your share of a bill after the deductible. Original Medicare’s is usually 20% with no yearly cap.</p></details>
+        <details><summary>Out-of-pocket maximum (MOOP)</summary><p>The most a plan makes you pay in a year for covered care.</p></details>
+        <details><summary>Medigap</summary><p>Extra insurance you buy to cover costs Original Medicare leaves to you. Availability and pricing for people under 65 vary by state.</p></details>
+        <details><summary>Medicare Advantage</summary><p>A private plan that replaces Original Medicare and includes a yearly cap on what you pay.</p></details>
+        <details><summary>IRMAA</summary><p>Income-Related Monthly Adjustment Amount — an extra charge added to Medicare Part B and Part D premiums for higher-income households.</p></details>
+        <details><summary>HIPP &amp; Safety Net grants</summary><p>American Kidney Fund (AKF) charitable assistance programs that may help eligible patients pay health insurance premiums (HIPP) or small annual non-medical expenses like travel (Safety Net).</p></details>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-rates">
+        <h2>Methodology &amp; official CMS rates</h2>
+        <p>Rates switch automatically with your dialysis start year. Last verified December 2026 against CMS final rules.</p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>CMS / Model parameter</th><th>CY 2026 (Actual)</th><th>CY 2027 (Finalized)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Medicare Part B standard monthly premium</td><td>$202.90 / mo</td><td>$209.40 / mo</td></tr>
+              <tr><td>Part B Tier 1 IRMAA surcharge</td><td>+$81.20 / mo</td><td>+$83.70 / mo</td></tr>
+              <tr><td>Medicare Part B annual deductible</td><td>$283 / yr</td><td>$292 / yr</td></tr>
+              <tr><td>ESRD PPS bundled base rate per treatment</td><td>$281.71</td><td>$297.52</td></tr>
+              <tr><td>Medicare Advantage average MOOP (federal ceiling)</td><td>$5,320 ($9,250)</td><td>$5,811 ($9,850)</td></tr>
+              <tr><td>Medicare Part D annual out-of-pocket cap</td><td>$2,100 / yr</td><td>$2,400 / yr</td></tr>
+              <tr><td>Immunosuppressive Drug Benefit standard premium</td><td>$121.60 / mo</td><td>$125.70 / mo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--ln);margin:1.8rem 0">
+
+      <div id="ab-sources">
+        <h2>Sources &amp; free counseling</h2>
+        <p class="mut">Rates, assumptions, and education come from the government, research, and medical sources below. Last updated: December 2026.</p>
+
+        <h3>Calculator methodology &amp; rates</h3>
+        <ul class="mut">
+          <li>CMS CY 2027 ESRD PPS Final Rule — Base rate ($297.52), bundled payment methodology, oral-only drug inclusion <a href="https://www.cms.gov/newsroom/fact-sheets/calendar-year-cy-2027-end-stage-renal-disease-esrd-prospective-payment-system-final-rule-cms-1846-f" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>CMS 2027 Medicare Parts A &amp; B Premiums, Deductibles &amp; IRMAA — Part B premium ($209.40), deductible ($292), IRMAA surcharges, Immunosuppressive Drug benefit ($125.70) <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>KFF Medicare Advantage 2027 Spotlight — Average MOOP ($5,811), federal ceiling ($9,850) <a href="https://www.kff.org/medicare/medicare-advantage-2027-spotlight-a-first-look-at-plan-premiums-benefits-and-out-of-pocket-limits/" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>NAIC State Medigap Chart (May 2026) — Under-65 Medigap availability rules by state <a href="https://content.naic.org/sites/default/files/inline-files/medigapbdayruleandunder65chart.pdf" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>CMS ESRD Prospective Payment System (PPS) Overview <a href="https://www.cms.gov/medicare/payment/prospective-payment-systems/end-stage-renal-disease-esrd" target="_blank" rel="noopener noreferrer">Open</a></li>
+        </ul>
+
+        <h3>Coverage rules &amp; eligibility</h3>
+        <ul class="mut">
+          <li>Medicare.gov: ESRD Eligibility, Waiting Periods &amp; Ending Coverage <a href="https://www.medicare.gov/basics/end-stage-renal-disease" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>Medicare.gov: Coverage of Kidney Dialysis &amp; Kidney Transplant Services (Pub. 10128) <a href="https://www.medicare.gov/publications/10128-medicare-coverage-of-kidney-dialysis-kidney-transplant-services.pdf" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>Medicare.gov: Dialysis Services &amp; Supplies Coverage (Part A &amp; Part B Bundle) <a href="https://www.medicare.gov/coverage/dialysis-services-supplies" target="_blank" rel="noopener noreferrer">Open</a></li>
+        </ul>
+
+        <h3>Educational &amp; medical information</h3>
+        <ul class="mut">
+          <li>Mayo Clinic: End-Stage Kidney Disease — Symptoms, Causes &amp; Complications <a href="https://www.mayoclinic.org/diseases-conditions/end-stage-renal-disease/symptoms-causes/syc-20354532" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>National Kidney Foundation: Choosing Dialysis — Which Type is Right for Me? <a href="https://www.kidney.org/kidney-topics/choosing-dialysis-which-type-right-me" target="_blank" rel="noopener noreferrer">Open</a></li>
+        </ul>
+
+        <h3>Financial assistance &amp; free counseling</h3>
+        <ul class="mut">
+          <li>American Kidney Fund: Insurance and Costs for Dialysis <a href="https://www.kidneyfund.org/resource/insurance-and-costs-dialysis" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>American Kidney Fund: HIPP &amp; Safety Net Grant Programs <a href="https://www.kidneyfund.org/get-assistance" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>SHIP (State Health Insurance Assistance Program) — Free State Counselors <a href="https://www.shiphelp.org" target="_blank" rel="noopener noreferrer">Open</a></li>
+        </ul>
+
+        <h3>History and policy</h3>
+        <ul class="mut">
+          <li>Rettig, R. Origins of the Medicare kidney disease entitlement (1991). <a href="https://www.ncbi.nlm.nih.gov/books/NBK234191/" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>Cost of transferring dialysis care from employer coverage to Medicare, JAMA Network Open (2021). <a href="https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2777630" target="_blank" rel="noopener noreferrer">Open</a></li>
+        </ul>
+        <p class="mut">All calculations are estimates based on average costs and standard assumptions. Actual costs vary by place, provider, plan, and person. Verify with a qualified professional before making insurance or treatment decisions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>Estimate only, based on published CMS, KFF, and NAIC resources. Not medical, legal, or insurance advice. Talk with a dialysis social worker or a free <a href="https://www.shiphelp.org" target="_blank" rel="noopener noreferrer">SHIP counselor</a> for actual guidance.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const rng = (a, b) => Math.round(a) === Math.round(b) ? money(a) : money(a) + " to " + money(b);
+
+const CONFIG = {
+  2026: { pb: 202.90, d: 283, r: 281.71, ma: 5320, maCeil: 9250, pdCap: 2100, irmaa1: 81.20 },
+  2027: { pb: 209.40, d: 292, r: 297.52, ma: 5811, maCeil: 9850, pdCap: 2400, irmaa1: 83.70 }
+};
+
+const GU = "CA CT DE DC HI IL MA ME MD MI MN MO MT NE NH NJ NM NY NC ND OR PA PR RI SD UT VT VA WA WI WV WY".split(" ");
+const RE = "AL AR CO FL GA ID IN IA KS KY LA MS NV OH OK SC TN TX".split(" ");
+
+const STATES = [
+  ["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],
+  ["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],
+  ["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],
+  ["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],
+  ["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],
+  ["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],
+  ["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],
+  ["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["PR","Puerto Rico"],
+  ["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],
+  ["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],
+  ["WI","Wisconsin"],["WY","Wyoming"]
+];
+
+const MOD_NAMES = {
+  in_center: "At a clinic (In-center HD)",
+  home_hd: "Home hemodialysis",
+  pd: "Peritoneal dialysis"
+};
+
+const POST_COV_NAMES = {
+  medigap: "Medicare + Medigap",
+  ma: "Medicare Advantage",
+  orig_medicare: "Original Medicare only",
+  employer_sec: "Medicare primary + employer secondary"
+};
+
+const DAILY_FIELDS = [
+  {
+    key: "in_center",
+    title: "At a clinic (In-center HD)",
+    fields: [
+      ["tc", "Travel to the clinic", 150],
+      ["to", "Other costs (parking, child care)", 0]
+    ],
+    lostId: "lc"
+  },
+  {
+    key: "home_hd",
+    title: "Home hemodialysis",
+    fields: [
+      ["hw", "Extra water and electricity", 75],
+      ["hs", "Supplies you pay for", 0],
+      ["hm", "Home changes (monthly avg)", 0],
+      ["hh", "Paid help", 0]
+    ],
+    lostId: "lh"
+  },
+  {
+    key: "pd",
+    title: "Peritoneal dialysis",
+    fields: [
+      ["pe", "Extra electricity", 35],
+      ["ps", "Storage space", 0],
+      ["ph", "Paid help", 0],
+      ["po", "Other costs", 0]
+    ],
+    lostId: "lp"
+  }
+];
+
+let A = { age: "u65", state: "CA", cov: "employer", work: "unsure", dist: "mid", home: "maybe" };
+let step = 0;
+let calcBuilt = false;
+let maTouched = false;
+let tcTouched = false;
+let lastYearTier = 2027;
+let costChart = null;
+let comparisonChart = null;
+let scrollSpyReady = false;
+let resetMsgTimer = null;
+
+const STEPS = [
+  { k: "age", q: "How old are you?", o: [["u65", "Under 65"], ["o65", "65 or older"]] },
+  { k: "state", q: "Which state do you live in?" },
+  {
+    k: "cov",
+    q: "How is your health care paid for today?",
+    o: [
+      ["employer", "Through a job (employer group plan)"],
+      ["marketplace", "Through the Marketplace or an individual plan"],
+      ["medicare", "Medicare"],
+      ["medicaid", "Medicaid"],
+      ["none", "I have no insurance"],
+      ["unsure", "I’m not sure"]
+    ]
+  },
+  { k: "work", q: "Are you working right now?", o: [["yes", "Yes"], ["no", "No"], ["unsure", "I’m not sure"]] },
+  { k: "dist", q: "How far is the nearest dialysis clinic?", o: [["near", "Under 10 miles"], ["mid", "10 to 30 miles"], ["far", "More than 30 miles"], ["unsure", "I’m not sure"]] },
+  { k: "home", q: "Do you have space for supplies at home, and someone who could help?", o: [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"], ["unsure", "I’m not sure"]] }
+];
+
+const WORK_NOTE = {
+  yes: "You said you’re working, so time away from work could cost income.",
+  no: "You said you’re not working now, so lost income may matter less.",
+  unsure: "If you work, time away for treatment could cost income."
+};
+
+function stateRule(st) {
+  return GU.includes(st) ? "g" : RE.includes(st) ? "r" : "n";
+}
+
+function defaultMedigap(age = A.age, st = A.state) {
+  if (age === "o65") return 250;
+  const r = stateRule(st);
+  return r === "g" ? 320 : r === "r" ? 480 : 750;
+}
+
+function getRates(yr) {
+  return yr <= 2026 ? CONFIG[2026] : CONFIG[2027];
+}
+
+function clampYear(raw) {
+  const parsed = parseInt(raw, 10);
+  if (Number.isNaN(parsed)) return 2027;
+  return Math.min(2035, Math.max(2020, parsed));
+}
+
+function addMonths(date, months) {
+  return new Date(date.getFullYear(), date.getMonth() + months, 1);
+}
+
+function stateOptionsHTML(selected) {
+  return STATES.map(([c, name]) =>
+    `<option value="${c}"${c === selected ? " selected" : ""}>${name} (${c})</option>`
+  ).join("");
+}
+
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g) {
+    e.preventDefault();
+    if (g.dataset.go === "guided") step = 0;
+    showView(g.dataset.go);
+    return;
+  }
+  if (e.target.closest("#c-reset")) {
+    e.preventDefault();
+    resetCalculator();
+    return;
+  }
+  if (e.target.closest("#c-print")) {
+    e.preventDefault();
+    const pd = $("#print-date");
+    if (pd) pd.textContent = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    window.print();
+    return;
+  }
+  if (e.target.closest("#restart")) {
+    e.preventDefault();
+    A = { age: "u65", state: "CA", cov: "employer", work: "unsure", dist: "mid", home: "maybe" };
+    step = 0;
+    if (calcBuilt) resetCalculator(false);
+    showView("start");
+  }
+});
+
+$("#gback").onclick = () => {
+  if (step > 0) { step--; gstep(); }
+  else showView("start");
+};
+
+function gstep() {
+  const s = STEPS[step];
+  $("#gp").textContent = "Step " + (step + 1) + " of " + STEPS.length;
+  $("#gb").value = step + 1;
+  $("#gq").textContent = s.q;
+  const d = $("#go");
+  d.innerHTML = "";
+
+  if (s.k === "state") {
+    d.innerHTML = `<label for="gs" class="mut">State</label><select id="gs">${stateOptionsHTML(A.state)}</select><button class="btn main" id="gn" type="button">Continue</button>`;
+    $("#gn").onclick = () => { A.state = $("#gs").value; adv(); };
+  } else {
+    s.o.forEach(([v, t]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.textContent = t;
+      b.onclick = () => { A[s.k] = v; adv(); };
+      d.appendChild(b);
+    });
+  }
+  $("#gq").focus();
+}
+
+function adv() {
+  if (step < STEPS.length - 1) { step++; gstep(); }
+  else showView("results");
+}
+
+function guidedResults() {
+  const c = A.cov === "unsure" ? "medicare" : A.cov;
+  const r = CONFIG[2027];
+  const pbAnnual = r.pb * 12;
+  const medOop = r.d + Math.max(0, 156 * r.r - r.d) * 0.20;
+  const mg = defaultMedigap(A.age, A.state);
+
+  let assumptions = [];
+  if (c === "employer" || c === "marketplace") {
+    assumptions = [
+      "Placeholder plan numbers: $350/month premium, $1,500 yearly deductible, and $4,500 yearly out-of-pocket maximum (your real plan may differ significantly).",
+      "Does not include Part D prescription premiums/copays or any post-coordination plan switch.",
+      "Treats insurance costs as the same across dialysis types so you can see daily-life differences separately."
+    ];
+  } else if (c === "medicare") {
+    assumptions = [
+      `Published CY 2027 CMS rates: $${r.pb.toFixed(2)}/mo Part B premium, $${r.d} Part B deductible, and $${r.r.toFixed(2)} ESRD base rate across 156 treatments/yr.`,
+      `Example Medigap premium of ${money(mg)}/month based on your age group and state (${A.state}).`,
+      `Medicare Advantage uses KFF’s 2027 average cap (${money(r.ma)}/yr); separate MA and Part D plan premiums are not included here.`
+    ];
+  } else {
+    assumptions = [
+      "This quick walkthrough does not collect your actual plan numbers or state Medicaid cost-sharing rules.",
+      "Use the full calculator below to enter real numbers or review coverage programs with a social worker."
+    ];
+  }
+
+  let h = `<div class="note info"><b>Standard assumptions used in this quick example</b><ul style="margin:.4rem 0 0;padding-left:1.25rem">${assumptions.map(a => `<li>${a}</li>`).join("")}</ul></div>`;
+
+  if (A.cov === "unsure") {
+    h += '<p class="note">You weren’t sure about your coverage, so this shows Medicare as an example. Ask your social worker which applies to you.</p>';
+  }
+
+  if (c === "none") {
+    h += '<h2>If you have no insurance</h2><p>A cost can’t be estimated reliably. Things to explore right away:</p><ul><li>Medicare, which covers kidney failure at any age if you have enough work credits</li><li>Medicaid in your state</li><li>Hospital and clinic financial assistance</li><li>Free counseling from a dialysis social worker or your state SHIP office</li></ul>';
+  } else if (c === "medicaid") {
+    h += '<h2>Your insurance share</h2><p>Many Medicaid programs charge little or nothing for dialysis, but copays, limits, and rules vary by state, so a reliable single number isn’t possible here. Ask your state Medicaid office or a social worker what you would pay. If you’re under 65, also ask whether you qualify for Medicare because of kidney failure.</p>';
+  } else {
+    let rows = [];
+    if (c === "employer" || c === "marketplace") {
+      const lo = 350 * 12 + 1500;
+      const hi = 350 * 12 + 4500;
+      const label = c === "employer" ? "Example employer plan ($350/mo, $1.5k–$4.5k OOP)" : "Example Marketplace plan ($350/mo, $1.5k–$4.5k OOP)";
+      rows = [{ n: label, lo, hi, extra: "" }];
+    } else {
+      rows = [
+        { n: "Original Medicare only", lo: pbAnnual + medOop, hi: pbAnnual + medOop, extra: "" },
+        { n: `Medicare + Medigap (example ${money(mg)}/mo)`, lo: pbAnnual + mg * 12 + r.d, hi: pbAnnual + mg * 12 + r.d, extra: "" },
+        { n: "Medicare Advantage", lo: pbAnnual + Math.min(medOop, r.ma), hi: pbAnnual + Math.min(medOop, r.ma), extra: "MA plan premium not included" }
+      ];
+    }
+    h += '<h2>Illustrative insurance share</h2><div class="scroll"><table><thead><tr><th>Example option</th><th class="num">Year 1</th><th class="num">Illustrative 36-mo</th></tr></thead><tbody>' +
+      rows.map(x => `<tr><td>${x.n}${x.extra ? `<span class="not-inc">${x.extra}</span>` : ""}</td><td class="num">${rng(x.lo, x.hi)}</td><td class="num">${rng(x.lo * 3, x.hi * 3)}</td></tr>`).join("") +
+      "</tbody></table></div>";
+
+    if (c === "employer") {
+      h += `<p>Dialysis costs add up fast, so the top of the range is the likelier figure. Add about ${money(pbAnnual)} a year if you also enroll in Medicare Part B right away. Your employer plan usually pays first for 30 months after Medicare eligibility begins, and then Medicare pays first.</p>`;
+    } else if (c === "marketplace") {
+      h += `<p>Dialysis costs add up fast, so the top of the range is the likelier figure. Note that once you become eligible for premium-free Medicare Part A, Marketplace subsidies usually stop—ask a social worker or SHIP counselor about timing.</p>`;
+    } else if (A.age === "u65") {
+      const sr = stateRule(A.state);
+      h += "<p>Medigap for people under 65 " +
+        (sr === "g" ? "must be offered in your state." : sr === "r" ? "must be offered in your state, but may cost more." : "is not guaranteed to be sold in your state.") +
+        ` This example uses ${money(mg)}/month.</p>`;
+    }
+  }
+
+  h += '<h2>Costs from daily life</h2><p class="mut">These depend on your routine. Enter your own estimates in the full calculator.</p><div class="scroll"><table><thead><tr><th>At a clinic</th><th>Home hemodialysis</th><th>Peritoneal dialysis</th></tr></thead><tbody><tr><td>Travel, about three trips a week' +
+    ({ near: " (a short drive)", mid: " (a medium drive)", far: " (a long drive, so this may add up)" }[A.dist] || "") +
+    "</td><td>Extra water and electricity, supplies, home changes, paid help</td><td>Extra electricity, storage space, paid help</td></tr></tbody></table></div><p>" +
+    WORK_NOTE[A.work || "unsure"] + " Space and help at home (" +
+    ({ yes: "you said yes", maybe: "you said maybe", no: "you said no", unsure: "you’re not sure" }[A.home || "unsure"]) +
+    ") matter most for the two home options.</p>";
+
+  h += '<p class="note">For an estimate built from your actual premium, deductible, out-of-pocket cap, and Medicare timeline, continue to the full calculator below.</p>';
+  $("#rs").innerHTML = h;
+}
+
+const num = id => Math.max(0, parseFloat($("#" + id)?.value) || 0);
+
+function buildDailyInputs() {
+  $("#c-in").innerHTML = DAILY_FIELDS.map(m =>
+    `<div><h4 style="margin-top:.2rem">${m.title}</h4>` +
+    m.fields.map(([id, label, def]) =>
+      `<label for="${id}">${label}</label><input id="${id}" type="number" min="0" value="${def}">`
+    ).join("") +
+    `<label for="${m.lostId}">Lost income per month (shown separately)</label><input id="${m.lostId}" type="number" min="0" value="0"></div>`
+  ).join("");
+}
+
+function getDailyCosts() {
+  const out = {};
+  DAILY_FIELDS.forEach(m => {
+    const monthly = m.fields.reduce((acc, [id]) => acc + num(id), 0);
+    out[m.key] = {
+      title: m.title,
+      annual: monthly * 12,
+      eligibleTravelAnnual: m.key === "in_center" ? num("tc") * 12 : 0,
+      lostAnnual: num(m.lostId) * 12
+    };
+  });
+  return out;
+}
+
+function applySafetyNet(enabled, eligibleTravel, eligibleMedOop) {
+  if (!enabled) return { travelOffset: 0, oopOffset: 0, totalOffset: 0 };
+  const travelOffset = Math.min(300, Math.max(0, eligibleTravel));
+  const rem = Math.max(0, 300 - travelOffset);
+  const oopOffset = Math.min(rem, Math.max(0, eligibleMedOop));
+  return { travelOffset, oopOffset, totalOffset: travelOffset + oopOffset };
+}
+
+function computePathways(inputs, modalityKey, useSafetyNet = true) {
+  const rates = getRates(inputs.yr);
+  const fullPartBMonthly = rates.pb + (inputs.inc === "higher" ? rates.irmaa1 : 0);
+  const fullPartBAnnual = fullPartBMonthly * 12;
+  const medPartBAnnual = inputs.qmb ? 0 : fullPartBAnnual;
+  const totalAllowed = inputs.tx * rates.r;
+  const origMedOop = inputs.qmb ? 0 : rates.d + Math.max(0, totalAllowed - rates.d) * 0.20;
+  const medigapOop = inputs.qmb ? 0 : rates.d;
+  const maOop = inputs.qmb ? 0 : Math.min(origMedOop, inputs.ma);
+
+  const maPremAnnual = inputs.maPremKnown ? inputs.maPrem * 12 : 0;
+  const pdPremAnnual = (inputs.partDOn && inputs.pdPremKnown) ? inputs.pdPrem * 12 : 0;
+  const missingPartDPrem = inputs.partDOn && !inputs.pdPremKnown;
+
+  const rawRxAnnual = inputs.partDOn ? inputs.partDCost * 12 : 0;
+  const rxAnnual = Math.min(rawRxAnnual, rates.pdCap);
+  const basePersonal = inputs.daily[modalityKey].annual;
+  const eligibleTravel = inputs.daily[modalityKey].eligibleTravelAnnual;
+  const effDed = Math.min(inputs.ded, inputs.oop);
+  const isHomeMod = modalityKey !== "in_center";
+  const waitMo = (inputs.age === "u65" && !isHomeMod) ? 3 : 0;
+
+  if (inputs.cov === "none") return { rates, pathways: [], rxCapped: false };
+
+  const pathways = [];
+
+  if (inputs.cov === "medicaid") {
+    const mc = inputs.mcVal;
+    const mcKnown = inputs.mcRaw !== "";
+    const sn = applySafetyNet(useSafetyNet && inputs.saf, eligibleTravel, mcKnown ? mc : 0);
+    const pers = Math.max(0, basePersonal - sn.travelOffset);
+    const medOopNet = Math.max(0, mc - sn.oopOffset);
+    pathways.push({
+      id: "medicaid",
+      name: "Medicaid",
+      premiums: 0,
+      medicalOop: medOopNet,
+      rx: 0,
+      personal: pers,
+      y1: medOopNet + pers,
+      mo36: (medOopNet + pers) * 3,
+      loIns: medOopNet,
+      hiIns: medOopNet,
+      medicaidUnknown: !mcKnown,
+      missingPrem: [],
+      safetyNetApplied: sn.totalOffset,
+      note: "Medicaid copays and rules vary by state."
+    });
+    return { rates, pathways, rxCapped: false };
+  }
+
+  if (inputs.cov === "employer") {
+    const empPrem = inputs.hipp ? 0 : inputs.pr * 12;
+    const y1PartBMo = (inputs.delayPartB || inputs.qmb) ? 0 : (12 - waitMo);
+    const y1PartB = fullPartBMonthly * y1PartBMo;
+    const coordPremY1 = empPrem + y1PartB + pdPremAnnual;
+    const sn = applySafetyNet(useSafetyNet && inputs.saf, eligibleTravel, inputs.oop);
+    const coordOopNet = Math.max(0, inputs.oop - sn.oopOffset);
+    const persNet = Math.max(0, basePersonal - sn.travelOffset);
+    const coordY1 = coordPremY1 + coordOopNet + rxAnnual + persNet;
+
+    const coordMo = Math.min(36 - waitMo, 30);
+    const postMo = Math.max(0, 36 - waitMo - coordMo);
+    const waitAnnual = empPrem + pdPremAnnual + coordOopNet + rxAnnual + persNet;
+    const coordAnnual = empPrem + (inputs.delayPartB ? 0 : medPartBAnnual) + pdPremAnnual + coordOopNet + rxAnnual + persNet;
+
+    let postPrem = 0;
+    let postOop = 0;
+    const missingPrem = [];
+    if (missingPartDPrem) missingPrem.push("Part D plan premium");
+
+    if (inputs.postCov === "medigap") {
+      postPrem = medPartBAnnual + (inputs.hipp ? 0 : inputs.mg * 12) + pdPremAnnual;
+      postOop = medigapOop;
+    } else if (inputs.postCov === "ma") {
+      postPrem = medPartBAnnual + maPremAnnual + pdPremAnnual;
+      postOop = maOop;
+      if (!inputs.maPremKnown && postMo > 0) missingPrem.push("post-coordination MA plan premium");
+    } else if (inputs.postCov === "orig_medicare") {
+      postPrem = medPartBAnnual + pdPremAnnual;
+      postOop = origMedOop;
+    } else {
+      // Medicare primary + keep employer plan secondary
+      postPrem = medPartBAnnual + empPrem + pdPremAnnual;
+      postOop = Math.min(origMedOop, inputs.oop);
+    }
+    const postSn = applySafetyNet(useSafetyNet && inputs.saf, eligibleTravel, postOop);
+    const postAnnual = postPrem + Math.max(0, postOop - postSn.oopOffset) + rxAnnual + Math.max(0, basePersonal - postSn.travelOffset);
+    const coord36 = (waitAnnual / 12) * waitMo + (coordAnnual / 12) * coordMo + (postAnnual / 12) * postMo;
+
+    const postLabel = POST_COV_NAMES[inputs.postCov] || "Medicare + Medigap";
+    const flipNote = waitMo > 0
+      ? `Illustrative 36-mo split: ${waitMo}-mo wait + ${coordMo}-mo employer primary, then ${postMo} mo under ${postLabel} (annual limits approximated proportionally).`
+      : `Illustrative 36-mo split: ${coordMo}-mo employer primary, then ${postMo} mo under ${postLabel} (annual limits approximated proportionally).`;
+
+    pathways.push({
+      id: "employer",
+      name: "Employer plan + Medicare (coordinated)",
+      premiums: coordPremY1,
+      medicalOop: coordOopNet,
+      rx: rxAnnual,
+      personal: persNet,
+      y1: coordY1,
+      mo36: coord36,
+      loIns: coordPremY1 + Math.max(0, effDed - sn.oopOffset),
+      hiIns: coordPremY1 + coordOopNet,
+      missingPrem,
+      safetyNetApplied: sn.totalOffset,
+      note: flipNote
+    });
+  }
+
+  if (inputs.cov === "marketplace") {
+    const mktPrem = (inputs.hipp ? 0 : inputs.pr * 12) + pdPremAnnual;
+    const sn = applySafetyNet(useSafetyNet && inputs.saf, eligibleTravel, inputs.oop);
+    const mktOopNet = Math.max(0, inputs.oop - sn.oopOffset);
+    const persNet = Math.max(0, basePersonal - sn.travelOffset);
+    const mktY1 = mktPrem + mktOopNet + rxAnnual + persNet;
+    pathways.push({
+      id: "marketplace",
+      name: "Marketplace / Individual plan",
+      premiums: mktPrem,
+      medicalOop: mktOopNet,
+      rx: rxAnnual,
+      personal: persNet,
+      y1: mktY1,
+      mo36: mktY1 * 3,
+      loIns: mktPrem + Math.max(0, effDed - sn.oopOffset),
+      hiIns: mktPrem + mktOopNet,
+      missingPrem: missingPartDPrem ? ["Part D plan premium"] : [],
+      safetyNetApplied: sn.totalOffset,
+      note: "Marketplace subsidies generally end once eligible for premium-free Medicare Part A."
+    });
+  }
+
+  // Original Medicare only
+  {
+    const sn = applySafetyNet(useSafetyNet && inputs.saf, eligibleTravel, origMedOop);
+    const prem = medPartBAnnual + pdPremAnnual;
+    const oopNet = Math.max(0, origMedOop - sn.oopOffset);
+    const persNet = Math.max(0, basePersonal - sn.travelOffset);
+    const omY1 = prem + oopNet + rxAnnual + persNet;
+    pathways.push({
+      id: "orig_medicare",
+      name: "Original Medicare only",
+      premiums: prem,
+      medicalOop: oopNet,
+      rx: rxAnnual,
+      personal: persNet,
+      y1: omY1,
+      mo36: omY1 * 3,
+      loIns: prem + oopNet,
+      hiIns: prem + oopNet,
+      missingPrem: missingPartDPrem ? ["Part D plan premium"] : [],
+      safetyNetApplied: sn.totalOffset,
+      note: ""
+    });
+  }
+
+  // Medicare + Medigap
+  {
+    const sn = applySafetyNet(useSafetyNet && inputs.saf, eligibleTravel, medigapOop);
+    const mgPrem = medPartBAnnual + (inputs.hipp ? 0 : inputs.mg * 12) + pdPremAnnual;
+    const oopNet = Math.max(0, medigapOop - sn.oopOffset);
+    const persNet = Math.max(0, basePersonal - sn.travelOffset);
+    const mgY1 = mgPrem + oopNet + rxAnnual + persNet;
+    pathways.push({
+      id: "medigap",
+      name: "Medicare + Medigap",
+      premiums: mgPrem,
+      medicalOop: oopNet,
+      rx: rxAnnual,
+      personal: persNet,
+      y1: mgY1,
+      mo36: mgY1 * 3,
+      loIns: mgPrem + oopNet,
+      hiIns: mgPrem + oopNet,
+      missingPrem: missingPartDPrem ? ["Part D plan premium"] : [],
+      safetyNetApplied: sn.totalOffset,
+      note: inputs.hipp ? "HIPP selected: Medigap premium set to $0 (availability varies by state)." : ""
+    });
+  }
+
+  // Medicare Advantage
+  {
+    const sn = applySafetyNet(useSafetyNet && inputs.saf, eligibleTravel, maOop);
+    const maPremTotal = medPartBAnnual + maPremAnnual + pdPremAnnual;
+    const oopNet = Math.max(0, maOop - sn.oopOffset);
+    const persNet = Math.max(0, basePersonal - sn.travelOffset);
+    const maY1 = maPremTotal + oopNet + rxAnnual + persNet;
+    const missing = [];
+    if (!inputs.maPremKnown) missing.push("MA plan premium");
+    if (missingPartDPrem) missing.push("Part D plan premium");
+    pathways.push({
+      id: "ma",
+      name: "Medicare Advantage",
+      premiums: maPremTotal,
+      medicalOop: oopNet,
+      rx: rxAnnual,
+      personal: persNet,
+      y1: maY1,
+      mo36: maY1 * 3,
+      loIns: maPremTotal + oopNet,
+      hiIns: maPremTotal + oopNet,
+      missingPrem: missing,
+      safetyNetApplied: sn.totalOffset,
+      note: !inputs.maPremKnown ? "MA plan premium not included (leave blank if unknown, or enter 0 for a $0-premium plan)." : ""
+    });
+  }
+
+  return { rates, pathways, rxCapped: inputs.partDOn && rawRxAnnual > rates.pdCap };
+}
+
+function readInputs() {
+  const yr = clampYear($("#c-yr").value);
+  const sm = Math.min(12, Math.max(1, parseInt($("#c-sm").value, 10) || 3));
+  const maPremRaw = $("#c-ma-pr").value.trim();
+  const pdPremRaw = $("#c-pd-pr").value.trim();
+  return {
+    age: $("#c-age").value,
+    st: $("#c-st").value,
+    cov: $("#c-cov").value,
+    mod: $("#c-mod").value,
+    yr,
+    sm,
+    tx: Math.min(365, Math.max(1, num("c-tx") || 156)),
+    pr: num("c-pr"),
+    ded: num("c-ded"),
+    oop: num("c-oop"),
+    delayPartB: $("#c-delay").checked,
+    postCov: $("#c-post-cov").value,
+    inc: $("#c-inc").value,
+    mg: num("c-mg"),
+    maPremKnown: maPremRaw !== "",
+    maPrem: num("c-ma-pr"),
+    ma: num("c-ma"),
+    mcVal: num("c-mc"),
+    mcRaw: $("#c-mc").value.trim(),
+    partDOn: $("#c-pd-on").checked,
+    pdPremKnown: pdPremRaw !== "",
+    pdPrem: num("c-pd-pr"),
+    partDCost: num("c-pd-cost"),
+    qmb: $("#c-qmb").checked,
+    hipp: $("#c-hipp").checked,
+    saf: $("#c-saf").checked,
+    cmpOn: $("#c-cmp-on").checked,
+    cmpMod: $("#c-cmp-mod").value,
+    daily: getDailyCosts()
+  };
+}
+
+function handleCalcChange(e) {
+  const id = e.target.id;
+  if (id === "c-ma") maTouched = true;
+  if (id === "tc") tcTouched = true;
+  if (id === "c-age" || id === "c-st") {
+    $("#c-mg").value = defaultMedigap($("#c-age").value, $("#c-st").value);
+  }
+  if (id === "c-yr") {
+    const raw = $("#c-yr").value.trim();
+    if (raw.length >= 4) {
+      const tier = clampYear(raw) <= 2026 ? 2026 : 2027;
+      if (tier !== lastYearTier) {
+        lastYearTier = tier;
+        if (!maTouched) $("#c-ma").value = CONFIG[tier].ma;
+      }
+    }
+  }
+  if (id === "c-mod") {
+    syncCompareOptions();
+  }
+  if (id === "c-cmp-on") {
+    // Reset selection when toggling on or off so the user actively chooses a modality first, without auto-scrolling
+    syncCompareOptions(true);
+  }
+  calc();
+  // Only scroll down to the comparison chart after the user selects a specific modality
+  if (id === "c-cmp-mod" && $("#c-cmp-on").checked && $("#c-cmp-mod").value) {
+    scrollToComparisonChart();
+  }
+}
+
+function syncCompareOptions(resetSelection = false) {
+  const primaryMod = $("#c-mod").value;
+  const cmpSel = $("#c-cmp-mod");
+  const prev = resetSelection ? "" : cmpSel.value;
+  const validKeys = Object.keys(MOD_NAMES).filter(k => k !== primaryMod);
+  cmpSel.innerHTML =
+    `<option value="">Select dialysis type to compare…</option>` +
+    validKeys.map(k => `<option value="${k}">vs. ${MOD_NAMES[k]}</option>`).join("");
+  cmpSel.value = validKeys.includes(prev) ? prev : "";
+}
+
+function scrollToComparisonChart() {
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const sec = $("#c-cmp-section");
+      if (sec && !sec.hidden) {
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 80);
+  });
+}
+
+function calcInit(fromGuided = false) {
+  if (!calcBuilt) {
+    $("#c-st").innerHTML = stateOptionsHTML(A.state);
+    buildDailyInputs();
+    syncCompareOptions();
+
+    $("#v-calc").addEventListener("input", e => {
+      if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") handleCalcChange(e);
+    });
+    $("#v-calc").addEventListener("change", e => {
+      if (e.target.tagName === "SELECT" || e.target.type === "checkbox") handleCalcChange(e);
+    });
+
+    calcBuilt = true;
+  }
+
+  if (fromGuided) {
+    const mappedCov = A.cov === "unsure" ? "medicare" : A.cov;
+    $("#c-cov").value = mappedCov;
+    $("#c-age").value = A.age;
+    $("#c-st").value = A.state;
+    $("#c-mg").value = defaultMedigap(A.age, A.state);
+    if (!tcTouched) {
+      const distMap = { near: 60, mid: 150, far: 300, unsure: 150 };
+      $("#tc").value = distMap[A.dist] ?? 150;
+    }
+  }
+  calc();
+}
+
+function resetCalculator(showFeedback = true) {
+  try {
+    if (!calcBuilt) calcInit(false);
+    const setVal = (id, v) => { const el = $("#" + id); if (el) el.value = String(v); };
+    const setChk = (id, v) => { const el = $("#" + id); if (el) el.checked = Boolean(v); };
+
+    A = { age: "u65", state: "CA", cov: "employer", work: "unsure", dist: "mid", home: "maybe" };
+    maTouched = false;
+    tcTouched = false;
+    lastYearTier = 2027;
+
+    setVal("c-age", "u65");
+    setVal("c-st", "CA");
+    setVal("c-cov", "employer");
+    setVal("c-mod", "in_center");
+    setVal("c-sm", "3");
+    setVal("c-yr", "2027");
+    setChk("c-qmb", false);
+    setChk("c-hipp", false);
+    setChk("c-saf", false);
+    setVal("c-pr", "350");
+    setVal("c-ded", "1500");
+    setVal("c-oop", "4500");
+    setChk("c-delay", false);
+    setVal("c-post-cov", "medigap");
+    setVal("c-inc", "standard");
+    setVal("c-mg", defaultMedigap("u65", "CA"));
+    setVal("c-ma-pr", "");
+    setVal("c-ma", CONFIG[2027].ma);
+    setVal("c-mc", "");
+    setVal("c-tx", "156");
+    setChk("c-pd-on", false);
+    setVal("c-pd-pr", "");
+    setVal("c-pd-cost", "45");
+    setChk("c-cmp-on", false);
+    syncCompareOptions(true);
+    setVal("c-plan", "");
+    const planDetails = $("#c-plan-details");
+    if (planDetails) planDetails.open = false;
+
+    if (!$("#tc")) buildDailyInputs();
+    DAILY_FIELDS.forEach(m => {
+      m.fields.forEach(([id, , def]) => setVal(id, def));
+      setVal(m.lostId, "0");
+    });
+
+    calc();
+
+    requestAnimationFrame(() => {
+      if (costChart) costChart.resize();
+      if (comparisonChart) comparisonChart.resize();
+    });
+
+    if (showFeedback) {
+      const msg = $("#c-reset-msg");
+      if (msg) {
+        msg.hidden = false;
+        clearTimeout(resetMsgTimer);
+        resetMsgTimer = setTimeout(() => { msg.hidden = true; }, 2500);
+      }
+      const sr = $("#sr-status");
+      if (sr) sr.textContent = "Calculator inputs reset to defaults.";
+    }
+  } catch (err) {
+    console.error("Failed to reset calculator:", err);
+  }
+}
+
+function missingPremTag(list) {
+  if (!list || !list.length) return "";
+  return `<span class="not-inc">+ ${list.join(" &amp; ")} not included</span>`;
+}
+
+function calc() {
+  const inp = readInputs();
+  const tier = inp.yr <= 2026 ? 2026 : 2027;
+  const rates = CONFIG[tier];
+
+  $("#rate-badge").textContent = `CMS CY ${tier} rates`;
+  $("#c-rate-tag").textContent = `Using CY ${tier} CMS rates`;
+  $("#c-ma-note").textContent = `Defaults to KFF ${tier} average (${money(rates.ma)}). Federal ceiling: ${money(rates.maCeil)}.`;
+  $("#c-pd-pr").disabled = !inp.partDOn;
+  $("#c-pd-cost").disabled = !inp.partDOn;
+  $("#c-inc-note").innerHTML = inp.inc === "higher"
+    ? `<span>Above $112k single / $224k joint.</span><span class="tiny-sub"><b>Tier 1 IRMAA surcharge applied:</b> +$${rates.irmaa1.toFixed(2)}/mo in ${tier}.</span>`
+    : `<span>Standard: up to $112k single / $224k joint.</span><span class="tiny-sub">Tier 1 IRMAA adds +$${rates.irmaa1.toFixed(2)}/mo in ${tier}.</span>`;
+
+  const isHome = inp.mod !== "in_center";
+  if (inp.age === "o65") {
+    $("#c-mod-note").textContent = isHome
+      ? "At 65+, you generally already qualify for Medicare by age rather than waiting 3 months for ESRD."
+      : "Usually 3x/wk. At 65+, you generally already qualify for Medicare by age rather than waiting 3 months for ESRD.";
+  } else {
+    $("#c-mod-note").textContent = isHome
+      ? "Home dialysis with certified training can waive the 3-month Medicare waiting period."
+      : "Usually 3x/wk. Standard 3-month Medicare waiting period applies.";
+  }
+
+  const showPriv = inp.cov === "employer" || inp.cov === "marketplace";
+  $("#c-priv").hidden = !showPriv;
+  $("#c-priv-title").textContent = inp.cov === "employer" ? "Employer plan details" : "Marketplace / individual plan details";
+  $("#c-delay-wrap").hidden = inp.cov !== "employer";
+  $("#c-mcd").hidden = inp.cov !== "medicaid";
+  $("#c-med-box").hidden = inp.cov === "none" || inp.cov === "medicaid";
+  $("#c-cmp-mod").hidden = !inp.cmpOn;
+
+  const nt = $("#c-note");
+  if (inp.age === "u65") {
+    nt.hidden = false;
+    const sr = stateRule(inp.st);
+    nt.className = "note " + (sr === "g" ? "ok" : sr === "r" ? "" : "bad");
+    nt.textContent = {
+      g: "Guaranteed issue: insurers must sell Medigap to people under 65 in your state.",
+      r: "Restricted: Medigap is available to people under 65 in your state, but usually costs more.",
+      n: "Not guaranteed: insurers in your state aren’t required to sell Medigap to people under 65."
+    }[sr];
+  } else {
+    nt.hidden = true;
+  }
+
+  renderTimeline(inp.yr, inp.sm, isHome, inp.cov, inp.age);
+
+  const res = computePathways(inp, inp.mod, true);
+  $("#c-pd-cap-note").textContent = res.rxCapped
+    ? `Capped at the ${money(rates.pdCap)} annual Part D out-of-pocket limit for ${tier}.`
+    : `Part D annual out-of-pocket cap: ${money(rates.pdCap)} in ${tier}.`;
+
+  if (!res.pathways.length) {
+    $("#c-path-out").innerHTML = '<p class="note">Without insurance, dialysis costs can’t be estimated reliably. Check <a href="#about" data-go="about">About &amp; learn</a> for Medicare ESRD eligibility, Medicaid, and charitable programs, and talk with a dialysis social worker.</p>';
+    $("#c-chart-wrap").hidden = true;
+    $("#c-cmp-section").hidden = true;
+    $("#c-daily-card").hidden = true;
+    return;
+  }
+
+  $("#c-daily-card").hidden = false;
+  $("#c-chart-wrap").hidden = false;
+
+  const sel = $("#c-plan");
+  const prevId = sel.value;
+  sel.innerHTML = res.pathways.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+  if (res.pathways.some(p => p.id === prevId)) sel.value = prevId;
+  else sel.value = inp.cov === "medicare" ? "medigap" : res.pathways[0].id;
+  $("#c-plan-wrap").hidden = res.pathways.length <= 1;
+
+  const activePathwayId = sel.value || res.pathways[0].id;
+  const chosenPrimary = res.pathways.find(p => p.id === activePathwayId) || res.pathways[0];
+
+  let rowsHTML = res.pathways.map(p => `
+    <tr>
+      <td><b>${p.name}</b>${p.note ? `<div class="tiny">${p.note}</div>` : ""}</td>
+      <td class="num">${p.medicaidUnknown ? "Varies" : money(p.premiums)}${missingPremTag(p.missingPrem)}</td>
+      <td class="num">${p.medicaidUnknown ? "Varies" : money(p.medicalOop)}</td>
+      <td class="num">${money(p.rx)}</td>
+      <td class="num">${money(p.personal)}</td>
+      <td class="num"><b>${p.medicaidUnknown ? money(p.personal) + " + plan" : money(p.y1)}</b>${missingPremTag(p.missingPrem)}</td>
+      <td class="num"><b>${p.medicaidUnknown ? money(p.personal * 3) + " + plan" : money(p.mo36)}</b>${missingPremTag(p.missingPrem)}</td>
+    </tr>
+  `).join("");
+
+  if (inp.cmpOn && inp.cmpMod && inp.cmpMod !== inp.mod) {
+    const otherMod = inp.cmpMod;
+    const compRes = computePathways(inp, otherMod, true);
+    const compPathway = compRes.pathways.find(p => p.id === chosenPrimary.id) || compRes.pathways[0];
+    if (chosenPrimary && compPathway) {
+      rowsHTML += `
+        <tr class="hl-row">
+          <td><b>Compare: ${MOD_NAMES[otherMod]}</b><div class="tiny">Using ${compPathway.name}</div></td>
+          <td class="num">${compPathway.medicaidUnknown ? "Varies" : money(compPathway.premiums)}${missingPremTag(compPathway.missingPrem)}</td>
+          <td class="num">${compPathway.medicaidUnknown ? "Varies" : money(compPathway.medicalOop)}</td>
+          <td class="num">${money(compPathway.rx)}</td>
+          <td class="num">${money(compPathway.personal)}</td>
+          <td class="num"><b>${compPathway.medicaidUnknown ? money(compPathway.personal) + " + plan" : money(compPathway.y1)}</b>${missingPremTag(compPathway.missingPrem)}</td>
+          <td class="num"><b>${compPathway.medicaidUnknown ? money(compPathway.personal * 3) + " + plan" : money(compPathway.mo36)}</b>${missingPremTag(compPathway.missingPrem)}</td>
+        </tr>
+      `;
+      $("#c-cmp-section").hidden = false;
+      renderComparison(chosenPrimary, compPathway, inp.mod, otherMod);
+    }
+  } else {
+    $("#c-cmp-section").hidden = true;
+  }
+
+  const safetyNote = inp.saf
+    ? `<p class="tiny" style="margin-top:.25rem"><b>Safety Net grant applied as one annual benefit</b> (up to $300/yr toward eligible clinic travel or medical copays for the selected dialysis type; confirm eligibility and actual award with AKF or your social worker).</p>`
+    : "";
+
+  $("#c-path-out").innerHTML = `
+    <p class="tiny" style="margin-top:0">Primary dialysis type shown: <b>${MOD_NAMES[inp.mod]}</b>.</p>
+    ${safetyNote}
+    <table>
+      <thead>
+        <tr>
+          <th>Coverage pathway</th>
+          <th class="num">Premiums (Yr 1)</th>
+          <th class="num">Medical OOP (Yr 1)</th>
+          <th class="num">Part D Rx OOP (Yr 1)</th>
+          <th class="num">Daily-life (Yr 1)</th>
+          <th class="num">Year 1 total</th>
+          <th class="num">Illustrative 36-mo estimate</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHTML}</tbody>
+    </table>
+  `;
+
+  const anyMissing = res.pathways.some(p => p.missingPrem && p.missingPrem.length);
+  const chartNote = $("#c-chart-note");
+  if (anyMissing) {
+    chartNote.hidden = false;
+    chartNote.textContent = "Note: Plan premiums left blank (such as Medicare Advantage or Part D plan premiums) are flagged as “not included” in the table above and are not plotted in the chart.";
+  } else {
+    chartNote.hidden = true;
+  }
+
+  renderMainChart(res.pathways);
+
+  // Section 3: compare all 3 modalities without triple-counting the single annual Safety Net grant
+  const mods = DAILY_FIELDS.map(m => {
+    const mRes = computePathways(inp, m.key, false);
+    const mp = mRes.pathways.find(p => p.id === chosenPrimary.id) || mRes.pathways[0];
+    return {
+      title: m.title,
+      insY1: mp.premiums + mp.medicalOop + mp.rx,
+      daily: mp.personal,
+      lost: inp.daily[m.key].lostAnnual,
+      y1: mp.y1,
+      mo36: mp.mo36,
+      medicaidUnknown: mp.medicaidUnknown,
+      missingPrem: mp.missingPrem
+    };
+  });
+
+  const chosenNoSnRes = computePathways(inp, inp.mod, false);
+  const chosenNoSn = chosenNoSnRes.pathways.find(p => p.id === chosenPrimary.id) || chosenNoSnRes.pathways[0];
+  const row3 = (label, fn) => `<tr><td>${label}</td>${mods.map(m => `<td class="num">${fn(m)}</td>`).join("")}</tr>`;
+  const safRow = inp.saf
+    ? `<tr class="hl-row"><td colspan="4"><b>Possible AKF Safety Net grant (one annual benefit):</b> Up to $300/yr may offset eligible clinic travel or medical copays for whichever single option you choose—shown here once rather than deducted from all three columns. Confirm eligibility and exact award amount with AKF or your social worker.</td></tr>`
+    : "";
+
+  $("#c-out").innerHTML =
+    `<p>${chosenNoSn.medicaidUnknown
+      ? "Medicaid costs vary by state, so no insurance cost is included below. Enter your yearly copays or premiums above if you know them."
+      : `Insurance share used: <b>${chosenNoSn.name}</b> (${rng(chosenNoSn.loIns, chosenNoSn.hiIns)}/yr${chosenNoSn.rx ? " + " + money(chosenNoSn.rx) + "/yr Part D drug OOP" : ""}${chosenNoSn.missingPrem.length ? "; " + chosenNoSn.missingPrem.join(" & ") + " not included" : ""}).`
+    }</p>` +
+    `<table><thead><tr><th></th>${mods.map(m => `<th class="num">${m.title}</th>`).join("")}</tr></thead><tbody>` +
+    row3("Insurance &amp; Rx share, year 1", m => m.medicaidUnknown ? "Not estimated" : money(m.insY1)) +
+    row3("Your daily-life costs, year 1", m => money(m.daily)) +
+    row3("<b>Year 1 total (before any Safety Net grant)</b>", m => `<b>${m.medicaidUnknown ? money(m.daily) + " + plan" : money(m.y1)}</b>`) +
+    row3("<b>Illustrative 36-month estimate</b>", m => `<b>${m.medicaidUnknown ? money(m.daily * 3) + " + plan" : money(m.mo36)}</b>`) +
+    safRow +
+    row3("Lost income, year 1 (shown separately)", m => money(m.lost)) +
+    `</tbody></table>` +
+    `<p class="note">${inp.qmb && inp.cov !== "medicaid" ? "QMB selected: Medicare Part B premiums, deductibles, and 20% coinsurance are set to $0 (confirm eligibility with your state Medicaid office). " : ""}This is an illustrative estimate made from published resources. Talk with a dialysis social worker for actual guidance.</p>`;
+}
+
+function renderTimeline(startYear, startMonth, isHome, cov, age) {
+  const start = new Date(startYear, startMonth - 1, 1);
+  const hasWait = age === "u65" && !isHome;
+  const waitMonths = hasWait ? 3 : 0;
+
+  const medicareStart = addMonths(start, waitMonths);
+  const waitEnd = addMonths(medicareStart, -1);
+  const coordEnd = addMonths(medicareStart, 29);
+  const primaryStart = addMonths(medicareStart, 30);
+
+  const fmt = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+
+  let p1Title, p1Desc, p1Dates;
+  if (age === "o65") {
+    p1Title = "No ESRD waiting period (65+)";
+    p1Dates = fmt(start);
+    p1Desc = "Because you are 65 or older, you generally already qualify for Medicare by age rather than waiting 3 months for ESRD.";
+  } else if (isHome) {
+    p1Title = "No Medicare waiting period";
+    p1Dates = fmt(start);
+    p1Desc = "Home dialysis with certified training can waive the 3-month wait, allowing Medicare to begin in Month 1.";
+  } else {
+    p1Title = "3-month Medicare waiting period";
+    p1Dates = `${fmt(start)} – ${fmt(waitEnd)}`;
+    p1Desc = `During the first 3 full months of in-center dialysis, ESRD Medicare hasn’t started yet—your current coverage pays first until ${fmt(medicareStart)}.`;
+  }
+
+  const p2Desc = cov === "employer"
+    ? "Your employer group plan pays first for 30 full months, and Medicare pays second (if enrolled)."
+    : "Applies if you have an employer group plan (employer pays first, Medicare pays second). If you only have Medicare, Medicare pays primary right away.";
+
+  $("#c-timeline").innerHTML = `
+    <div class="phase-card">
+      <span class="phase-tag">Phase 1</span>
+      <div class="phase-dates">${p1Dates}</div>
+      <h4 style="margin-top:.2rem">${p1Title}</h4>
+      <p class="tiny" style="color:var(--ink)">${p1Desc}</p>
+    </div>
+    <div class="phase-card p2">
+      <span class="phase-tag">Phase 2</span>
+      <div class="phase-dates">${fmt(medicareStart)} – ${fmt(coordEnd)}</div>
+      <h4 style="margin-top:.2rem">30-month coordination period</h4>
+      <p class="tiny" style="color:var(--ink)">${p2Desc}</p>
+    </div>
+    <div class="phase-card p3">
+      <span class="phase-tag">Phase 3</span>
+      <div class="phase-dates">Starting ${fmt(primaryStart)}</div>
+      <h4 style="margin-top:.2rem">Medicare becomes primary</h4>
+      <p class="tiny" style="color:var(--ink)">Medicare pays first for covered care. Any employer plan pays second only for what it covers.</p>
+    </div>
+  `;
+}
+
+function isDarkTheme() {
+  const dt = document.documentElement.getAttribute("data-theme");
+  if (dt === "dark") return true;
+  if (dt === "light") return false;
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function themeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const dark = isDarkTheme();
+  return {
+    ink: cs.getPropertyValue("--ink").trim() || (dark ? "#e6efee" : "#1c2b33"),
+    ln: cs.getPropertyValue("--ln").trim() || (dark ? "#2d4247" : "#c9d8d6"),
+    bars: dark
+      ? ["#38b2bd", "#e0755c", "#eab044", "#57b892"]
+      : ["#0e6670", "#c2593f", "#d98a1c", "#3b8f6e"]
+  };
+}
+
+function applyChartTheme(chart, tc) {
+  if (!chart) return;
+  chart.options.plugins.legend.labels.color = tc.ink;
+  chart.options.scales.x.ticks.color = tc.ink;
+  chart.options.scales.y.ticks.color = tc.ink;
+  chart.options.scales.y.grid.color = tc.ln;
+}
+
+function renderMainChart(pathways) {
+  if (typeof Chart === "undefined") return;
+  try {
+    const tc = themeColors();
+    const labels = pathways.map(p => p.name);
+    const dPrem = pathways.map(p => Math.round(p.premiums));
+    const dOop = pathways.map(p => Math.round(p.medicalOop));
+    const dRx = pathways.map(p => Math.round(p.rx));
+    const dPers = pathways.map(p => Math.round(p.personal));
+
+    if (costChart) {
+      costChart.data.labels = labels;
+      [dPrem, dOop, dRx, dPers].forEach((arr, i) => {
+        costChart.data.datasets[i].data = arr;
+        costChart.data.datasets[i].backgroundColor = tc.bars[i];
+      });
+      applyChartTheme(costChart, tc);
+      costChart.update();
+      return;
+    }
+
+    const ctx = $("#costChart").getContext("2d");
+    costChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: "Premiums", data: dPrem, backgroundColor: tc.bars[0] },
+          { label: "Medical OOP", data: dOop, backgroundColor: tc.bars[1] },
+          { label: "Part D Rx OOP", data: dRx, backgroundColor: tc.bars[2] },
+          { label: "Daily-life costs", data: dPers, backgroundColor: tc.bars[3] }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { color: tc.ink, usePointStyle: true, padding: 16 } },
+          tooltip: {
+            mode: "index",
+            intersect: false,
+            callbacks: { label: c => `${c.dataset.label}: ${money(c.raw)}` }
+          }
+        },
+        scales: {
+          x: { stacked: true, ticks: { color: tc.ink }, grid: { display: false } },
+          y: {
+            stacked: true,
+            ticks: { color: tc.ink, callback: v => "$" + Number(v).toLocaleString("en-US") },
+            grid: { color: tc.ln }
+          }
+        }
+      }
+    });
+  } catch (err) {
+    console.error("Failed to render main chart:", err);
+  }
+}
+
+function renderComparison(primary, comp, primaryMod, compMod) {
+  const pName = MOD_NAMES[primaryMod];
+  const cName = MOD_NAMES[compMod];
+  $("#c-cmp-title").textContent = `${pName} vs. ${cName} (${primary.name})`;
+
+  const unk = primary.medicaidUnknown;
+  const cats = [
+    { label: "Premiums", a: primary.premiums, b: comp.premiums, varies: unk },
+    { label: "Medical OOP", a: primary.medicalOop, b: comp.medicalOop, varies: unk },
+    { label: "Part D Rx OOP", a: primary.rx, b: comp.rx, varies: false },
+    { label: "Daily-life costs", a: primary.personal, b: comp.personal, varies: false }
+  ];
+
+  const fmtDiff = d => {
+    const r = Math.round(d);
+    const cls = r > 0 ? "diff-pos" : r < 0 ? "diff-neg" : "";
+    const sign = r > 0 ? "+" : r < 0 ? "-" : "";
+    return `<span class="${cls}">${sign}${money(Math.abs(r))}</span>`;
+  };
+
+  $("#c-cmp-table").innerHTML = `
+    <table style="margin:0;font-size:.9rem">
+      <thead><tr><th>Category</th><th class="num">${pName}</th><th class="num">${cName}</th><th class="num">Difference</th></tr></thead>
+      <tbody>
+        ${cats.map(c => `<tr><td>${c.label}</td><td class="num">${c.varies ? "Varies" : money(c.a)}</td><td class="num">${c.varies ? "Varies" : money(c.b)}</td><td class="num">${c.varies ? "—" : fmtDiff(c.a - c.b)}</td></tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+
+  $("#c-diff-y1").innerHTML = fmtDiff(primary.y1 - comp.y1);
+  $("#c-diff-36").innerHTML = fmtDiff(primary.mo36 - comp.mo36);
+
+  if (typeof Chart === "undefined") return;
+  try {
+    const tc = themeColors();
+    const labels = ["Premiums", "Medical OOP", "Part D Rx OOP", "Daily-life"];
+    const pData = [Math.round(primary.premiums), Math.round(primary.medicalOop), Math.round(primary.rx), Math.round(primary.personal)];
+    const cData = [Math.round(comp.premiums), Math.round(comp.medicalOop), Math.round(comp.rx), Math.round(comp.personal)];
+
+    if (comparisonChart) {
+      comparisonChart.data.datasets[0].label = pName;
+      comparisonChart.data.datasets[0].data = pData;
+      comparisonChart.data.datasets[0].backgroundColor = tc.bars[0];
+      comparisonChart.data.datasets[1].label = cName;
+      comparisonChart.data.datasets[1].data = cData;
+      comparisonChart.data.datasets[1].backgroundColor = tc.bars[3];
+      applyChartTheme(comparisonChart, tc);
+      comparisonChart.update();
+      return;
+    }
+
+    const ctx = $("#comparisonChart").getContext("2d");
+    comparisonChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: pName, data: pData, backgroundColor: tc.bars[0] },
+          { label: cName, data: cData, backgroundColor: tc.bars[3] }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { color: tc.ink, usePointStyle: true, padding: 16 } },
+          tooltip: {
+            mode: "index",
+            intersect: false,
+            callbacks: { label: c => `${c.dataset.label}: ${money(c.raw)}` }
+          }
+        },
+        scales: {
+          x: { ticks: { color: tc.ink }, grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            ticks: { color: tc.ink, callback: v => "$" + Number(v).toLocaleString("en-US") },
+            grid: { color: tc.ln }
+          }
+        }
+      }
+    });
+  } catch (err) {
+    console.error("Failed to render comparison chart:", err);
+  }
+}
+
+function initAboutNav() {
+  if (scrollSpyReady) return;
+  scrollSpyReady = true;
+  setActiveSideLink("ab-purpose");
+
+  document.querySelectorAll(".side-nav a").forEach(a => {
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      const target = document.getElementById(a.dataset.sec);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActiveSideLink(a.dataset.sec);
+      }
+    });
+  });
+
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) setActiveSideLink(entry.target.id);
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    document.querySelectorAll(".about-body > div[id]").forEach(el => obs.observe(el));
+  }
+}
+
+function setActiveSideLink(id) {
+  document.querySelectorAll(".side-nav a").forEach(a => {
+    a.classList.toggle("active", a.dataset.sec === id);
+  });
+}
+
+let lastView = "";
+const VIEW_TITLES = {
+  start: "Start page",
+  guided: "Guided questions",
+  results: "Quick example based on standard assumptions",
+  next: "Next steps",
+  calc: "Calculator and insurance simulator",
+  about: "About and learn"
+};
+
+function showView(viewId, moveFocus = true) {
+  const id = document.getElementById("v-" + viewId) ? viewId : "start";
+
+  document.querySelectorAll("main > section").forEach(s => { s.hidden = s.id !== "v-" + id; });
+  $("#m").className = (id === "calc" || id === "about") ? "wide" : "";
+
+  ["start", "calc", "about"].forEach(k => {
+    const tab = $("#nav-" + k);
+    if (tab) {
+      const active = id === k || (k === "start" && ["guided", "results", "next"].includes(id));
+      tab.setAttribute("aria-current", active ? "page" : "false");
+    }
+  });
+
+  if (id === "guided") gstep();
+  if (id === "results") guidedResults();
+  if (id === "calc") {
+    calcInit(lastView === "next" || lastView === "results");
+    requestAnimationFrame(() => {
+      if (costChart) costChart.resize();
+      if (comparisonChart) comparisonChart.resize();
+    });
+  }
+  if (id === "about") initAboutNav();
+
+  lastView = id;
+  if (moveFocus) {
+    const h = document.querySelector("#v-" + id + " h1");
+    if (h) h.focus();
+    $("#sr-status").textContent = `Switched to ${VIEW_TITLES[id] || id}`;
+  }
+  window.scrollTo(0, 0);
+}
+
+const THEME_MODES = ["auto", "light", "dark"];
+let themeIndex = 0;
+function applyThemeMode() {
+  const mode = THEME_MODES[themeIndex];
+  if (mode === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", mode);
+  $("#theme-toggle").textContent = "Theme: " + mode[0].toUpperCase() + mode.slice(1);
+  if (calcBuilt && lastView === "calc") calc();
+}
+$("#theme-toggle").onclick = () => {
+  themeIndex = (themeIndex + 1) % THEME_MODES.length;
+  applyThemeMode();
+};
+if (window.matchMedia) {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", () => { if (calcBuilt && lastView === "calc") calc(); });
+}
+
+showView("start", false);
+</script>
+</body>
+</html>
