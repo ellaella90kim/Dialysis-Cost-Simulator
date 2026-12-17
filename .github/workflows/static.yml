@@ -33,6 +33,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Prepare Pages homepage
+        run: cp -- "dialysis_cost_guide (2).html" index.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
